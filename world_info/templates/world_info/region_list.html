@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Усі доступні регіони</h2>
+<ul class="list-group w-50">
+    {% for region in regions %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ region }}
+        <span class="badge bg-secondary rounded-pill">Info</span>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

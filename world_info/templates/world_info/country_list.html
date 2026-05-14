@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Список усіх країн (API)</h2>
+<div class="row">
+    {% for country in countries %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{% url 'world_info:country_detail' country.alpha2Code %}">
+                        {{ country.name }}
+                    </a>
+                </h5>
+                <p class="card-text text-muted">Регіон: {{ country.region }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<h1>Список товарів</h1>
+<a href="{% url 'product_create' %}">Додати новий товар</a>
+<ul>
+    {% for product in products %}
+        <li>
+            <strong>{{ product.name }}</strong> (В наявності: {{ product.stock_quantity }})<br>
+            Опис: {product.description }}
+        </li>
+    {% empty %}
+        <p>Товарів поки немає.</p>
+    {% endfor %}
+</ul>

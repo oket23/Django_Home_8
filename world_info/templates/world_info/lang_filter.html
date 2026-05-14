@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Пошук країн за мовою</h2>
+
+<form method="get" class="mb-4 d-flex">
+    <select name="lang" class="form-select me-2 w-25">
+        <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+        <option value="uk" {% if current_lang == 'uk' %}selected{% endif %}>Ukrainian</option>
+        <option value="es" {% if current_lang == 'es' %}selected{% endif %}>Spanish</option>
+        <option value="de" {% if current_lang == 'de' %}selected{% endif %}>German</option>
+    </select>
+    <button type="submit" class="btn btn-success">Фільтрувати</button>
+</form>
+
+<div class="list-group shadow-sm">
+    {% for country in countries %}
+    <div class="list-group-item">
+        <strong>{{ country.name }}</strong> — Столиця: {{ country.capital }}
+    </div>
+    {% empty %}
+    <p class="text-danger">Країни з такою мовою не знайдено.</p>
+    {% endfor %}
+</div>
+{% endblock %}

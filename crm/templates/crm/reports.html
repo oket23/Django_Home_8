@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mt-4 mb-4">Аналітика та Звіти</h1>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Найкращий продавець</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ best_seller.first_name }} {{ best_seller.last_name }}</h5>
+                <p class="card-text">Сума продажів: <strong>{{ best_seller.total_earned|default:"0" }} грн</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Найкращий покупець</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ best_buyer.first_name }} {{ best_buyer.last_name }}</h5>
+                <p class="card-text">Сума покупок: <strong>{{ best_buyer.total_spent|default:"0" }} грн</strong></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Товар Бестселер</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ top_product.name }}</h5>
+                <p class="card-text">Кількість продажів: <strong>{{ top_product.sales_count|default:"0" }} шт.</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h4>Панель фільтрації звітів (Завдання 3 та 4)</h4>
+        <form method="get" class="row g-3 mt-2">
+            <div class="col-md-3">
+                <label>Пошук за Продавцем</label>
+                <select name="seller_id" class="form-select">
+                    <option value="">-- Оберіть продавця --</option>
+                    {% for s in all_sellers %}
+                        <option value="{{ s.id }}" {% if request.GET.seller_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.first_name }} {{ s.last_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Пошук за Товаром</label>
+                <select name="product_id" class="form-select">
+                    <option value="">-- Оберіть товар --</option>
+                    {% for p in all_products %}
+                        <option value="{{ p.id }}" {% if request.GET.product_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Точна дата (Звіт 3)</label>
+                <input type="date" name="target_date" class="form-control" value="{{ request.GET.target_date }}">
+            </div>
+            <div class="col-md-2">
+                <label>Період ВІД (Звіт 4)</label>
+                <input type="date" name="start_date" class="form-control" value="{{ request.GET.start_date }}">
+            </div>
+            <div class="col-md-2">
+                <label>Період ДО (Звіт 4)</label>
+                <input type="date" name="end_date" class="form-control" value="{{ request.GET.end_date }}">
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-dark">Сформувати звіти</button>
+                <a href="{% url 'reports' %}" class="btn btn-outline-secondary">Скинути фільтри</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        {% if request.GET.seller_id %}
+            <h4>Покупці обраного продавця:</h4>
+            <ul class="list-group mb-4">
+                {% for b in buyers_by_seller %}
+                    <li class="list-group-item">{{ b.first_name }} {{ b.last_name }}</li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Покупців не знайдено</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if request.GET.product_id %}
+            <h4>Хто продав товар:</h4>
+            <ul class="list-group mb-4">
+                {% for s in sellers_by_product %}
+                    <li class="list-group-item">{{ s.first_name }} {{ s.last_name }}</li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Не знайдено</li>
+                {% endfor %}
+            </ul>
+            <h4>Хто купив товар:</h4>
+            <ul class="list-group mb-4">
+                {% for b in buyers_by_product %}
+                    <li class="list-group-item">{{ b.first_name }} {{ b.last_name }}</li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Не знайдено</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        {% if request.GET.target_date %}
+            <h4>Продажі за {{ request.GET.target_date }}:</h4>
+            <div class="alert alert-info">
+                <strong>Загальна сума за день:</strong> {{ total_sales_on_date }} грн
+            </div>
+            <ul class="list-group mb-4">
+                {% for sale in sales_on_date %}
+                    <li class="list-group-item">
+                        {{ sale.product.name }} -> {{ sale.amount }} грн (Покупець: {{ sale.buyer.last_name }})
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Продажів у цей день не було</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if request.GET.start_date and request.GET.end_date %}
+            <h4>Статистика за обраний період</h4>
+            <ul class="list-group mb-4">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Найкращий товар:
+                    <span class="badge bg-primary rounded-pill">{{ top_product_range.name|default:"-" }} ({{ top_product_range.sales_count|default:"0" }} шт)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Найкращий продавець:
+                    <span class="badge bg-success rounded-pill">{{ best_seller_range.first_name|default:"-" }} ({{ best_seller_range.total_earned|default:"0" }} грн)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Найкращий покупець:
+                    <span class="badge bg-warning rounded-pill text-dark">{{ best_buyer_range.first_name|default:"-" }} ({{ best_buyer_range.total_spent|default:"0" }} грн)</span>
+                </li>
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
